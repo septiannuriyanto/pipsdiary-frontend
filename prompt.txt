@@ -1,0 +1,136 @@
+Buatkan frontend dari PipsDiary ini dengan berbasis nextjs dengan landing page, login page, pricing page dan dashboard yang ada panel sidebarnya berupa link ke dashboard, configuration dan account. Rencanaku ini akan aku buat subscription mode. Referensi design ambil dari aura build design yang elegan, tech namun simple. jangan gunakan warna default ungu.
+
+
+
+
+
+landing page terdiri dari beberapa section yang dibuat modular
+
+
+
+dashboard memuat informasi history trading dari supabase dengan skema sbb :
+
+-- ======================================
+
+-- 1. JOURNAL LOG (granular event history)
+
+-- ======================================
+
+create table if not exists journal_logs (
+
+    id uuid primary key default gen_random_uuid(),
+
+    ticket bigint not null,
+
+    symbol text not null,
+
+    type text not null,
+
+    lot numeric not null,
+
+    price numeric not null,
+
+    sl numeric,
+
+    tp numeric,
+
+    magic integer,
+
+    comment text,
+
+    event_time timestamptz not null,
+
+    created_at timestamptz not null default now()
+
+);
+
+-- Index untuk query cepat berdasarkan waktu
+
+create index if not exists idx_journal_logs_event_time
+
+on journal_logs(event_time);
+
+-- Index untuk ticket
+
+create index if not exists idx_journal_logs_ticket
+
+on journal_logs(ticket);
+
+-- ======================================
+
+-- 2. JOURNAL POSITIONS (entry/exit)
+
+-- ======================================
+
+create table if not exists journal_positions (
+
+    id uuid primary key default gen_random_uuid(),
+
+    ticket bigint not null,
+
+    symbol text not null,
+
+    type text not null,
+
+    lot numeric not null,
+
+    open_price numeric not null,
+
+    close_price numeric,
+
+    open_time timestamptz not null,
+
+    close_time timestamptz,
+
+    sl numeric,
+
+    tp numeric,
+
+    pnl numeric,
+
+    magic integer,
+
+    comment text,
+
+    created_at timestamptz not null default now()
+
+);
+
+-- Index pada open_time untuk grafik timeline
+
+create index if not exists idx_journal_positions_open_time
+
+on journal_positions(open_time);
+
+-- Index pada ticket
+
+create index if not exists idx_journal_positions_ticket
+
+on journal_positions(ticket);
+
+
+
+
+
+
+
+
+
+
+
+
+
+configuration memuat constraint yang diperlukan dalam settingan trading, seperti  "max_layer": 6,
+
+    "max_lot_per_position": 1.0,
+
+    "risk_per_trade": 0.02,
+
+
+
+Account menginformasikan data pribadi, foto, account number, dan informasi subcsription serta CTA untuk upgrade plan
+
+
+
+Dashboard memuat history dari tabel supabase tsb, dengan filter bulan, activity (BUY/SELL) dan result PROFIT/LOSS. Tambahkan panel berupa analisis yang berisi grafik2 summary trading, data aggregate history trading, status PNL, equity development, dan panel summary strategi yang digunakan
+
